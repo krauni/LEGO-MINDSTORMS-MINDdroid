@@ -32,6 +32,7 @@ import android.view.MenuItem
 import android.view.Window
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import info.hannes.github.AppUpdateHelper
 import java.io.IOException
 import java.util.*
 
@@ -70,6 +71,7 @@ class MINDdroid : AppCompatActivity(), BTConnectable, OnInitListener {
     private var programToStart: String? = null
     // experimental TTS support
     private lateinit var tts: TextToSpeech
+    private val TTS_CHECK_CODE = 9991
 
     public override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -351,7 +353,6 @@ class MINDdroid : AppCompatActivity(), BTConnectable, OnInitListener {
 
     override fun onDestroy() {
         super.onDestroy()
-        tts.shutdown()
         destroyBTCommunicator()
     }
 
@@ -420,7 +421,6 @@ class MINDdroid : AppCompatActivity(), BTConnectable, OnInitListener {
                 finish()
                 if (btOnByUs) showToast(R.string.bt_off_message)
                 SplashMenu.quitApplication()
-                finish()
                 return true
             }
         }
@@ -530,7 +530,7 @@ class MINDdroid : AppCompatActivity(), BTConnectable, OnInitListener {
                 BTCommunicator.SAY_TEXT -> if (myBTCommunicator != null) {
                     val resultText = ByteHelper.handleResult(tts, myBTCommunicator!!.returnMessage)
                     showToast(resultText)
-                    tts.speak(resultText, TextToSpeech.QUEUE_FLUSH, null, null)
+                    tts.speak(resultText, TextToSpeech.QUEUE_FLUSH, null,  null)
                 }
                 BTCommunicator.VIBRATE_PHONE -> if (myBTCommunicator != null) {
                     val vibrateMessage = myBTCommunicator!!.returnMessage
