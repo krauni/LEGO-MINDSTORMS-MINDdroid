@@ -76,7 +76,7 @@ static def getGitCommitCount() {
     return process.text.toInteger()
 }
 
-static def getGitOriginRemote() {
+private static def getGitOriginRemote() {
     def process = "git remote -v".execute()
     def values = process.text.toString().trim().split("\\r\\n|\\n|\\r")
 

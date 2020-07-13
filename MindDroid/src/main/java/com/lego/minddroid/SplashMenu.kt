@@ -44,10 +44,6 @@ class SplashMenu : AppCompatActivity() {
         )
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-    }
-
     override fun onPause() {
         if (isBtOnByUs() || UniversalUploader.isBtOnByUs()) {
             BluetoothAdapter.getDefaultAdapter().disable()
