@@ -1,26 +1,8 @@
-/*
- * Copyright 2010, 2011, 2012 Guenther Hoelzl, Shawn Brown
- * <p>
- * This file is part of MINDdroid.
- * <p>
- * MINDdroid is free software: you can redistribute it and/or modify it under
- * the terms of the GNU General Public License as published by the Free Software
- * Foundation, either version 3 of the License, or (at your option) any later
- * version.
- * <p>
- * MINDdroid is distributed in the hope that it will be useful, but WITHOUT ANY
- * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
- * A PARTICULAR PURPOSE. See the GNU General Public License for more details.
- * <p>
- * You should have received a copy of the GNU General Public License along with
- * MINDdroid. If not, see <http://www.gnu.org/licenses/>.
- **/
 package com.lego.minddroid
 
 import android.app.Dialog
 import com.lego.minddroid.MINDdroid.Companion.isBtOnByUs
 import com.lego.minddroid.MINDdroid.Companion.setBtOnByUs
-import info.hannes.github.AppUpdateHelper.checkForNewVersion
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.bluetooth.BluetoothAdapter
@@ -30,6 +12,8 @@ import android.view.MenuItem
 import android.view.View
 import android.view.Window
 import android.widget.Button
+import android.widget.Toast
+import info.hannes.github.AppUpdateHelper
 
 class SplashMenu : AppCompatActivity() {
 
@@ -51,11 +35,12 @@ class SplashMenu : AppCompatActivity() {
         mRobotType = lookupRobotType()
         val splashMenuView: View = SplashMenuView(applicationContext, this)
         setContentView(splashMenuView)
-        checkForNewVersion(
+        AppUpdateHelper.checkForNewVersion(
             this,
-            BuildConfig.GIT_USER,
             BuildConfig.GIT_REPOSITORY,
-            BuildConfig.VERSION_NAME
+            BuildConfig.VERSION_NAME,
+            { msg -> Toast.makeText(this, msg, Toast.LENGTH_LONG).show() },
+            force = true
         )
     }
 
