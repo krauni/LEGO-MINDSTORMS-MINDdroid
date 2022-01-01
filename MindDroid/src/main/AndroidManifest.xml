@@ -17,7 +17,6 @@
         tools:ignore="AllowBackup,GoogleAppIndexingWarning">
         <activity
             android:name=".MINDdroid"
-            android:label="@string/app_name"
             android:screenOrientation="fullSensor" />
         <activity
             android:name=".UniversalUploader"

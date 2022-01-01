@@ -17,6 +17,7 @@
  **/
 package com.lego.minddroid
 
+import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.ProgressDialog
@@ -24,6 +25,7 @@ import android.bluetooth.BluetoothAdapter
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.*
 import android.speech.tts.TextToSpeech
 import android.speech.tts.TextToSpeech.OnInitListener
@@ -32,7 +34,7 @@ import android.view.MenuItem
 import android.view.Window
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import info.hannes.github.AppUpdateHelper
+import androidx.core.app.ActivityCompat
 import java.io.IOException
 import java.util.*
 
@@ -45,6 +47,7 @@ import java.util.*
 class MINDdroid : AppCompatActivity(), BTConnectable, OnInitListener {
 
     private var myBTCommunicator: BTCommunicator? = null
+
     /**
      * Gets the current connection status.
      *
@@ -58,6 +61,7 @@ class MINDdroid : AppCompatActivity(), BTConnectable, OnInitListener {
     private var mView: GameView? = null
     private var btErrorPending = false
     private var pairing = false
+
     @JvmField
     var mRobotType = 0
     var motorLeft = 0
@@ -69,6 +73,7 @@ class MINDdroid : AppCompatActivity(), BTConnectable, OnInitListener {
     private var directionAction = 0 // +/- 1 = 0
     private var programList: MutableList<String>? = null
     private var programToStart: String? = null
+
     // experimental TTS support
     private lateinit var tts: TextToSpeech
     private val TTS_CHECK_CODE = 9991
@@ -138,7 +143,7 @@ class MINDdroid : AppCompatActivity(), BTConnectable, OnInitListener {
      * Creates a new object for communication to the NXT robot via bluetooth and fetches the corresponding handler.
      */
     private fun createBTCommunicator() { // interestingly BT adapter needs to be obtained by the UI thread - so we pass it in in the constructor
-        myBTCommunicator = BTCommunicator(this, myHandler, BluetoothAdapter.getDefaultAdapter(), resources)
+        myBTCommunicator = BTCommunicator(this, this, myHandler, BluetoothAdapter.getDefaultAdapter(), resources)
         btcHandler = myBTCommunicator!!.handler
     }
 
@@ -183,8 +188,10 @@ class MINDdroid : AppCompatActivity(), BTConnectable, OnInitListener {
         if (mRobotType != R.id.robot_type_lejos) {
             if (buttonMode == ACTION_BUTTON_SHORT) { // Wolfgang Amadeus Mozart
 // "Zauberfloete - Der Vogelfaenger bin ich ja"
-                sendBTCmessage(BTCommunicator.NO_DELAY,
-                        BTCommunicator.DO_BEEP, 392, 100)
+                sendBTCmessage(
+                    BTCommunicator.NO_DELAY,
+                    BTCommunicator.DO_BEEP, 392, 100
+                )
                 sendBTCmessage(200, BTCommunicator.DO_BEEP, 440, 100)
                 sendBTCmessage(400, BTCommunicator.DO_BEEP, 494, 100)
                 sendBTCmessage(600, BTCommunicator.DO_BEEP, 523, 100)
@@ -192,8 +199,10 @@ class MINDdroid : AppCompatActivity(), BTConnectable, OnInitListener {
                 sendBTCmessage(1200, BTCommunicator.DO_BEEP, 523, 300)
                 sendBTCmessage(1600, BTCommunicator.DO_BEEP, 494, 300)
             } else { // G-F-E-D-C
-                sendBTCmessage(BTCommunicator.NO_DELAY,
-                        BTCommunicator.DO_BEEP, 392, 100)
+                sendBTCmessage(
+                    BTCommunicator.NO_DELAY,
+                    BTCommunicator.DO_BEEP, 392, 100
+                )
                 sendBTCmessage(200, BTCommunicator.DO_BEEP, 349, 100)
                 sendBTCmessage(400, BTCommunicator.DO_BEEP, 330, 100)
                 sendBTCmessage(600, BTCommunicator.DO_BEEP, 294, 100)
@@ -345,9 +354,54 @@ class MINDdroid : AppCompatActivity(), BTConnectable, OnInitListener {
         }
         if (!BluetoothAdapter.getDefaultAdapter().isEnabled) {
             val enableIntent = Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)
-            startActivityForResult(enableIntent, REQUEST_ENABLE_BT)
+            if (ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH) != PackageManager.PERMISSION_GRANTED) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    requestPermissions(arrayOf(Manifest.permission.BLUETOOTH), BTCommunicator.RESULT_BLUETOOTH_CONNECT) // Comment 26
+                } else Toast.makeText(this, "Issue with BLUETOOTH_CONNECT", Toast.LENGTH_LONG).show()
+            } else
+                startActivityForResult(enableIntent, REQUEST_ENABLE_BT)
         } else {
             selectNXT()
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String?>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        when (requestCode) {
+            BTCommunicator.RESULT_BLUETOOTH_CONNECT -> {
+                if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                    Toast.makeText(this, "Bluetooth permission granted", Toast.LENGTH_LONG).show()
+                } else if (Build.VERSION.SDK_INT >= 23 && !shouldShowRequestPermissionRationale(permissions[0]!!)) {
+                    Toast.makeText(this, "Bluetooth BLUETOOTH_SCAN xxx", Toast.LENGTH_LONG).show()
+                } else {
+                    // User selected Deny Dialog to EXIT App ==> OR <== RETRY to have a second chance to Allow Permissions
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && checkSelfPermission(Manifest.permission.BLUETOOTH) == PackageManager.PERMISSION_DENIED) {
+                        Toast.makeText(this, "Bluetooth permission NOT granted", Toast.LENGTH_LONG).show()
+                    }
+                }
+                run {
+                    if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                        Toast.makeText(this, "Bluetooth BLUETOOTH_SCAN granted", Toast.LENGTH_LONG).show()
+                    } else if (Build.VERSION.SDK_INT >= 23 && !shouldShowRequestPermissionRationale(permissions[0]!!)) {
+                        Toast.makeText(this, "Bluetooth BLUETOOTH_SCAN granted", Toast.LENGTH_LONG).show()
+                    } else {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && checkSelfPermission(Manifest.permission.BLUETOOTH) == PackageManager.PERMISSION_DENIED) {
+                            Toast.makeText(this, "Bluetooth BLUETOOTH_SCAN NOT granted", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+            }
+            BTCommunicator.RESULT_BLUETOOTH_SCAN -> {
+                if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                    Toast.makeText(this, "Bluetooth BLUETOOTH_SCAN granted", Toast.LENGTH_LONG).show()
+                } else if (Build.VERSION.SDK_INT >= 23 && !shouldShowRequestPermissionRationale(permissions[0]!!)) {
+                    Toast.makeText(this, "Bluetooth BLUETOOTH_SCAN granted", Toast.LENGTH_LONG).show()
+                } else {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && checkSelfPermission(Manifest.permission.BLUETOOTH) == PackageManager.PERMISSION_DENIED) {
+                        Toast.makeText(this, "Bluetooth BLUETOOTH_SCAN NOT granted", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
         }
     }
 
@@ -469,12 +523,12 @@ class MINDdroid : AppCompatActivity(), BTConnectable, OnInitListener {
                         // inform the user of the error with an AlertDialog
                         val builder = AlertDialog.Builder(this@MINDdroid)
                         builder.setTitle(resources.getString(R.string.bt_error_dialog_title))
-                                .setMessage(resources.getString(R.string.bt_error_dialog_message)).setCancelable(false)
-                                .setPositiveButton("OK") { dialog: DialogInterface, id: Int ->
-                                    btErrorPending = false
-                                    dialog.cancel()
-                                    selectNXT()
-                                }
+                            .setMessage(resources.getString(R.string.bt_error_dialog_message)).setCancelable(false)
+                            .setPositiveButton("OK") { dialog: DialogInterface, id: Int ->
+                                btErrorPending = false
+                                dialog.cancel()
+                                selectNXT()
+                            }
                         builder.create().show()
                     }
                 }
@@ -484,12 +538,12 @@ class MINDdroid : AppCompatActivity(), BTConnectable, OnInitListener {
                         btErrorPending = true
                         val builder = AlertDialog.Builder(this@MINDdroid)
                         builder.setTitle(resources.getString(R.string.bt_error_dialog_title))
-                                .setMessage(resources.getString(R.string.bt_error_dialog_message)).setCancelable(false)
-                                .setPositiveButton("OK") { dialog: DialogInterface, id: Int ->
-                                    btErrorPending = false
-                                    dialog.cancel()
-                                    selectNXT()
-                                }
+                            .setMessage(resources.getString(R.string.bt_error_dialog_message)).setCancelable(false)
+                            .setPositiveButton("OK") { dialog: DialogInterface, id: Int ->
+                                btErrorPending = false
+                                dialog.cancel()
+                                selectNXT()
+                            }
                         builder.create().show()
                     }
                 }
@@ -521,7 +575,12 @@ class MINDdroid : AppCompatActivity(), BTConnectable, OnInitListener {
                     }
                     // find next entry with appropriate handle,
 // limit number of programs (in case of error (endless loop))
-                    if (programList!!.size <= MAX_PROGRAMS) sendBTCmessage(BTCommunicator.NO_DELAY, BTCommunicator.FIND_FILES, 1, ByteHelper.byteToInt(fileMessage[3]))
+                    if (programList!!.size <= MAX_PROGRAMS) sendBTCmessage(
+                        BTCommunicator.NO_DELAY,
+                        BTCommunicator.FIND_FILES,
+                        1,
+                        ByteHelper.byteToInt(fileMessage[3])
+                    )
                 }
                 BTCommunicator.PROGRAM_NAME -> if (myBTCommunicator != null) {
                     val returnMessage = myBTCommunicator!!.returnMessage
@@ -588,7 +647,8 @@ class MINDdroid : AppCompatActivity(), BTConnectable, OnInitListener {
             val result = tts.setLanguage(Locale.US)
             // Try this someday for some interesting results.
             if (result == TextToSpeech.LANG_MISSING_DATA ||
-                    result == TextToSpeech.LANG_NOT_SUPPORTED) { // Language data is missing or the language is not supported.
+                result == TextToSpeech.LANG_NOT_SUPPORTED
+            ) { // Language data is missing or the language is not supported.
                 if (mRobotType == R.id.robot_type_lejos) showToast(R.string.tts_language_not_supported)
             }
         } else { // Initialization failed.
@@ -598,7 +658,6 @@ class MINDdroid : AppCompatActivity(), BTConnectable, OnInitListener {
 
     companion object {
 
-        private const val TTS_CHECK_CODE = 9991
         const val UPDATE_TIME = 200
         const val MENU_TOGGLE_CONNECT = Menu.FIRST
         const val MENU_START_SW = Menu.FIRST + 1
@@ -609,6 +668,7 @@ class MINDdroid : AppCompatActivity(), BTConnectable, OnInitListener {
         private const val REQUEST_ENABLE_BT = 2000
         private var btOnByUs = false
         private const val MAX_PROGRAMS = 20
+
         /**
          * Asks if bluetooth was switched on during the runtime of the app. For saving
          * battery we switch it off when the app is terminated.

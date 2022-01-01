@@ -32,8 +32,6 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
-import android.graphics.Color;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -62,14 +60,14 @@ public class DeviceListActivity extends Activity {
     static final String PAIRING = "pairing";
 
     // Return Intent extra
-    public static String DEVICE_NAME_AND_ADDRESS = "device_infos";
+    public static String DEVICE_NAME_AND_ADDRESS = "device_info";
     public static String EXTRA_DEVICE_ADDRESS = "device_address";
 
     // Member fields
     private BluetoothAdapter mBtAdapter;
     private ArrayAdapter<String> mNewDevicesArrayAdapter;
 
-    @RequiresApi(api = Build.VERSION_CODES.S)
+    @RequiresApi(api = Build.VERSION_CODES.M)
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -78,7 +76,7 @@ public class DeviceListActivity extends Activity {
         requestWindowFeature(Window.FEATURE_INDETERMINATE_PROGRESS);
         setContentView(R.layout.device_list);
 
-        // Set result CANCELED incase the user backs out
+        // Set result CANCELED in case the user backs out
         setResult(Activity.RESULT_CANCELED);
 
         // Initialize the button to perform device discovery
@@ -116,9 +114,9 @@ public class DeviceListActivity extends Activity {
         Set<BluetoothDevice> pairedDevices;
 
         // Get a set of currently paired devices
-        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH) != PackageManager.PERMISSION_GRANTED) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, 666);  // Comment 26
+                requestPermissions(new String[]{Manifest.permission.BLUETOOTH}, BTCommunicator.RESULT_BLUETOOTH_CONNECT);  // Comment 26
             } else
                 Toast.makeText(this, "Issue with bluetooth connection", Toast.LENGTH_LONG).show();
             return;
@@ -147,73 +145,26 @@ public class DeviceListActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         switch (requestCode) {
-            case 666: // Allowed was selected so Permission granted
+            case BTCommunicator.RESULT_BLUETOOTH_CONNECT: // Allowed was selected so Permission granted
                 if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-//                    Snackbar s = Snackbar.make(findViewById(android.R.id.content), "Permission Granted", Snackbar.LENGTH_LONG);
-//                    View snackbarView = s.getView();
-//                    TextView textView = (TextView) snackbarView.findViewById(android.support.design.R.id.snackbar_text);
-//                    textView.setTextColor(Color.RED);
-//                    textView.setTextSize(18);
-//                    textView.setMaxLines(6);
-//                    s.show();
                     Toast.makeText(this, "Bluetooth permission granted", Toast.LENGTH_LONG).show();
                 } else if (Build.VERSION.SDK_INT >= 23 && !shouldShowRequestPermissionRationale(permissions[0])) {
-                    // User selected the Never Ask Again Option Change settings in app settings manually
-//                    AlertDialog.Builder alertDialogBuilder = new AlertDialog.Builder(this);
-//                    alertDialogBuilder.setTitle("Change Permissions in Settings");
-//                    alertDialogBuilder
-//                            .setMessage("" +
-//                                    "\nClick SETTINGS to Manually Set\n" + "Permissions to use Database Storage")
-//                            .setCancelable(false)
-//                            .setPositiveButton("SETTINGS", new DialogInterface.OnClickListener() {
-//                                public void onClick(DialogInterface dialog, int id) {
-//                                    Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-//                                    Uri uri = Uri.fromParts("package", getPackageName(), null);
-//                                    intent.setData(uri);
-//                                    startActivityForResult(intent, 1000);     // Comment 3.
-//                                }
-//                            });
-//
-//                    AlertDialog alertDialog = alertDialogBuilder.create();
-//                    alertDialog.show();
                     Toast.makeText(this, "Bluetooth BLUETOOTH_SCAN xxx", Toast.LENGTH_LONG).show();
                 } else {
                     // User selected Deny Dialog to EXIT App ==> OR <== RETRY to have a second chance to Allow Permissions
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_DENIED) {
-//                        AlertDialog.Builder alertDialogBuilder = new AlertDialog.Builder(this);
-//                        alertDialogBuilder.setTitle("Second Chance");
-//                        alertDialogBuilder
-//                                .setMessage("Click RETRY to Set Permissions to Allow\n\n" + "Click EXIT to the Close App")
-//                                .setCancelable(false)
-//                                .setPositiveButton("RETRY", new DialogInterface.OnClickListener() {
-//                                    public void onClick(DialogInterface dialog, int id) {
-//                                        //ActivityCompat.requestPermissions((Activity) context, new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, Integer.parseInt(WRITE_EXTERNAL_STORAGE));
-//                                        Intent i = new Intent(MainActivity.this, MainActivity.class);
-//                                        i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
-//                                        startActivity(i);
-//                                    }
-//                                })
-//                                .setNegativeButton("EXIT", new DialogInterface.OnClickListener() {
-//                                    public void onClick(DialogInterface dialog, int id) {
-//                                        finish();
-//                                        dialog.cancel();
-//                                    }
-//                                });
-//                        AlertDialog alertDialog = alertDialogBuilder.create();
-//                        alertDialog.show();
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && checkSelfPermission(Manifest.permission.BLUETOOTH) == PackageManager.PERMISSION_DENIED) {
                         Toast.makeText(this, "Bluetooth permission NOT granted", Toast.LENGTH_LONG).show();
                     }
                 }
-            case 667: {
+            case BTCommunicator.RESULT_BLUETOOTH_SCAN: {
                 if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                     Toast.makeText(this, "Bluetooth BLUETOOTH_SCAN granted", Toast.LENGTH_LONG).show();
                 } else if (Build.VERSION.SDK_INT >= 23 && !shouldShowRequestPermissionRationale(permissions[0])) {
                     Toast.makeText(this, "Bluetooth BLUETOOTH_SCAN granted", Toast.LENGTH_LONG).show();
                 } else {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_DENIED) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && checkSelfPermission(Manifest.permission.BLUETOOTH) == PackageManager.PERMISSION_DENIED) {
                         Toast.makeText(this, "Bluetooth BLUETOOTH_SCAN NOT granted", Toast.LENGTH_LONG).show();
                     }
                 }
@@ -228,9 +179,9 @@ public class DeviceListActivity extends Activity {
 
         // Make sure we're not doing discovery anymore
         if (mBtAdapter != null) {
-            if (ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED) {
+            if (ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH) != PackageManager.PERMISSION_GRANTED) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    requestPermissions(new String[]{Manifest.permission.BLUETOOTH_SCAN}, 667);  // Comment 26
+                    requestPermissions(new String[]{Manifest.permission.BLUETOOTH}, BTCommunicator.RESULT_BLUETOOTH_SCAN);  // Comment 26
                 } else
                     Toast.makeText(this, "Issue with BLUETOOTH_SCAN connection", Toast.LENGTH_LONG).show();
                 return;
@@ -254,12 +205,11 @@ public class DeviceListActivity extends Activity {
         findViewById(R.id.title_new_devices).setVisibility(View.VISIBLE);
 
         // If we're already discovering, stop it
-        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED) {
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH) != PackageManager.PERMISSION_GRANTED) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                requestPermissions(new String[]{Manifest.permission.BLUETOOTH_SCAN}, 667);  // Comment 26
+                requestPermissions(new String[]{Manifest.permission.BLUETOOTH}, BTCommunicator.RESULT_BLUETOOTH_SCAN);  // Comment 26
             } else
                 Toast.makeText(this, "Issue with BLUETOOTH_SCAN connection", Toast.LENGTH_LONG).show();
-            return;
         } else if (mBtAdapter.isDiscovering()) {
             mBtAdapter.cancelDiscovery();
         } else
@@ -267,7 +217,7 @@ public class DeviceListActivity extends Activity {
     }
 
     // The on-click listener for all devices in the ListViews
-    private OnItemClickListener mDeviceClickListener = new OnItemClickListener() {
+    private final OnItemClickListener mDeviceClickListener = new OnItemClickListener() {
         public void onItemClick(AdapterView<?> av, View v, int arg2, long arg3) {
 
             String info = ((TextView) v).getText().toString();
@@ -276,9 +226,9 @@ public class DeviceListActivity extends Activity {
                 return;
 
             // Cancel discovery because it's costly and we're about to connect
-            if (ActivityCompat.checkSelfPermission(DeviceListActivity.this, Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    requestPermissions(new String[]{Manifest.permission.BLUETOOTH_SCAN}, 667);  // Comment 26
+            if (ActivityCompat.checkSelfPermission(DeviceListActivity.this, Manifest.permission.BLUETOOTH) != PackageManager.PERMISSION_GRANTED) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    requestPermissions(new String[]{Manifest.permission.BLUETOOTH}, BTCommunicator.RESULT_BLUETOOTH_SCAN);  // Comment 26
                 } else
                     Toast.makeText(DeviceListActivity.this, "Issue with BLUETOOTH_SCAN connection", Toast.LENGTH_LONG).show();
                 return;
@@ -287,7 +237,7 @@ public class DeviceListActivity extends Activity {
 
             // Get the device MAC address, this is the text after the last '-' character
             String address = info.substring(info.lastIndexOf('-') + 1);
-            // Create the result Intent and include the infos
+            // Create the result Intent and include the info
             Intent intent = new Intent();
             Bundle data = new Bundle();
             data.putString(DEVICE_NAME_AND_ADDRESS, info);
@@ -312,9 +262,9 @@ public class DeviceListActivity extends Activity {
                 // Get the BluetoothDevice object from the Intent
                 BluetoothDevice device = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
                 // If it's already paired, skip it, because it's been listed already
-                if (ActivityCompat.checkSelfPermission(DeviceListActivity.this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+                if (ActivityCompat.checkSelfPermission(DeviceListActivity.this, Manifest.permission.BLUETOOTH) != PackageManager.PERMISSION_GRANTED) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                        requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, 667);  // Comment 26
+                        requestPermissions(new String[]{Manifest.permission.BLUETOOTH}, BTCommunicator.RESULT_BLUETOOTH_SCAN);  // Comment 26
                     } else
                         Toast.makeText(DeviceListActivity.this, "Issue with BLUETOOTH_CONNECT connection", Toast.LENGTH_LONG).show();
                 } else if (device != null && device.getBondState() != BluetoothDevice.BOND_BONDED) {
