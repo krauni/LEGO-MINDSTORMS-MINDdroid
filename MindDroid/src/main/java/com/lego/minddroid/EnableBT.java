@@ -18,7 +18,7 @@ import androidx.core.app.ActivityCompat;
 public class EnableBT extends Activity { //currently unused.  Will be implemented to allow connection without user having to say "Yes turn bt on" (when it isn't)
 
     boolean processStarted = false;
-    StatusReciever statusReciever;
+    StatusReceiver statusReceiver;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,8 +34,8 @@ public class EnableBT extends Activity { //currently unused.  Will be implemente
     @Override
     protected void onResume() {
         super.onResume();
-        statusReciever = new StatusReciever();
-        registerReceiver(statusReciever, new IntentFilter("android.bluetooth.adapter.action.STATE_CHANGED"));
+        statusReceiver = new StatusReceiver();
+        registerReceiver(statusReceiver, new IntentFilter("android.bluetooth.adapter.action.STATE_CHANGED"));
     }
 
     private boolean turnOnBt() {
@@ -93,21 +93,20 @@ public class EnableBT extends Activity { //currently unused.  Will be implemente
     @Override
     protected void onPause() {
         super.onPause();
-        unregisterReceiver(statusReciever);
+        unregisterReceiver(statusReceiver);
     }
 
-    public class StatusReciever extends BroadcastReceiver {
-
+    public class StatusReceiver extends BroadcastReceiver {
         public final static String STATE_CHANGED = "android.bluetooth.adapter.action.STATE_CHANGED";
 
         @Override
         public void onReceive(Context context, Intent intent) {
-            Log.d("EnableBT statusReciever", "onReceive");
+            Log.d("EnableBT statusReceiver", "onReceive");
             if (intent.getAction().equals(STATE_CHANGED)) {
-                Log.d("EnableBT statusReciever", "ACTION_STATE_CHANGED");
+                Log.d("EnableBT statusReceiver", "ACTION_STATE_CHANGED");
                 sendSuccessStatus();
             } else {
-                Log.d("EnableBT statusReciever", "fail: " + intent.getAction());
+                Log.d("EnableBT statusReceiver", "fail: " + intent.getAction());
                 sendFailureStatus();
 
             }
