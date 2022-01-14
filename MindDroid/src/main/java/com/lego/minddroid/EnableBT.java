@@ -25,12 +25,17 @@ public class EnableBT extends Activity { //currently unused.  Will be implemente
         super.onCreate(savedInstanceState);
         setResult(Activity.RESULT_CANCELED);
 
-        statusReciever = new StatusReciever();
-        registerReceiver(statusReciever, new IntentFilter("android.bluetooth.adapter.action.STATE_CHANGED"));
         processStarted = turnOnBt();
         if (!processStarted) {
             sendFailureStatus();
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        statusReciever = new StatusReciever();
+        registerReceiver(statusReciever, new IntentFilter("android.bluetooth.adapter.action.STATE_CHANGED"));
     }
 
     private boolean turnOnBt() {
@@ -88,30 +93,10 @@ public class EnableBT extends Activity { //currently unused.  Will be implemente
     @Override
     protected void onPause() {
         super.onPause();
-        try {
-            unregisterReceiver(statusReciever);
-        } catch (Exception e) {
-            // not registered
-
-        }
-    }
-
-    @Override
-    protected void onDestroy() {
-        try {
-            unregisterReceiver(statusReciever);
-        } catch (Exception e) {
-            // not registered
-        }
-        super.onDestroy();
-
+        unregisterReceiver(statusReciever);
     }
 
     public class StatusReciever extends BroadcastReceiver {
-
-        /**
-         *
-         */
 
         public final static String STATE_CHANGED = "android.bluetooth.adapter.action.STATE_CHANGED";
 
@@ -126,8 +111,8 @@ public class EnableBT extends Activity { //currently unused.  Will be implemente
                 sendFailureStatus();
 
             }
-
         }
     }
 
 }
+
