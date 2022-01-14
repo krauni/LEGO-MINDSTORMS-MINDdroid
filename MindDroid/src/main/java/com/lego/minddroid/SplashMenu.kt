@@ -1,8 +1,11 @@
 package com.lego.minddroid
 
+import android.Manifest
 import android.app.Dialog
 import android.bluetooth.BluetoothAdapter
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
@@ -11,6 +14,7 @@ import android.view.Window
 import android.widget.Button
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
 import com.lego.minddroid.MINDdroid.Companion.isBtOnByUs
 import com.lego.minddroid.MINDdroid.Companion.setBtOnByUs
 import info.hannes.github.AppUpdateHelper
@@ -46,7 +50,8 @@ class SplashMenu : AppCompatActivity() {
 
     override fun onPause() {
         if (isBtOnByUs() || UniversalUploader.isBtOnByUs()) {
-            BluetoothAdapter.getDefaultAdapter().disable()
+            if (ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED)
+                BluetoothAdapter.getDefaultAdapter().disable()
             setBtOnByUs(false)
             UniversalUploader.setBtOnByUs(false)
         }
@@ -115,9 +120,10 @@ class SplashMenu : AppCompatActivity() {
         const val MENU_QUIT = Menu.FIRST + 3
         const val MINDDROID_PREFS = "Mprefs"
         const val MINDDROID_ROBOT_TYPE = "MrobotType"
-        fun quitApplication() {
+        fun quitApplication(context: Context) {
             if (isBtOnByUs() || UniversalUploader.isBtOnByUs()) {
-                BluetoothAdapter.getDefaultAdapter().disable()
+                if (ActivityCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED)
+                    BluetoothAdapter.getDefaultAdapter().disable()
                 setBtOnByUs(false)
                 UniversalUploader.setBtOnByUs(false)
             }

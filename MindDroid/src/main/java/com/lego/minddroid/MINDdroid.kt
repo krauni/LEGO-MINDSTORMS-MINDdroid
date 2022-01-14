@@ -474,7 +474,7 @@ class MINDdroid : AppCompatActivity(), BTConnectable, OnInitListener {
                 destroyBTCommunicator()
                 finish()
                 if (btOnByUs) showToast(R.string.bt_off_message)
-                SplashMenu.quitApplication()
+                SplashMenu.quitApplication(this)
                 return true
             }
         }
