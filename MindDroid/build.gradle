@@ -67,7 +67,7 @@ dependencies {
     implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.5.1'
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
 
-    implementation 'com.github.hannesa2:githubAppUpdate:1.6'
+    implementation 'com.github.hannesa2:githubAppUpdate:2.0'
 }
 
 static def getTag() {
