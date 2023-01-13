@@ -41,9 +41,7 @@ class SplashMenu : AppCompatActivity() {
         setContentView(splashMenuView)
         AppUpdateHelper.checkForNewVersion(
             this,
-            BuildConfig.GIT_REPOSITORY,
-            { msg -> Toast.makeText(this, msg, Toast.LENGTH_LONG).show() },
-            force = true
+            BuildConfig.GIT_REPOSITORY
         )
     }
 
