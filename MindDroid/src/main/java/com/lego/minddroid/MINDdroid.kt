@@ -414,7 +414,6 @@ class MINDdroid : AppCompatActivity(), BTConnectable, OnInitListener {
         super.onPause()
         mView!!.unregisterListener()
         destroyBTCommunicator()
-        super.onStop()
     }
 
     public override fun onSaveInstanceState(icicle: Bundle) {

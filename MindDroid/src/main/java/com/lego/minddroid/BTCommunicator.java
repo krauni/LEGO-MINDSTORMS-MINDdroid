@@ -230,26 +230,65 @@ public class BTCommunicator extends Thread {
             sendState(STATE_CONNECTED);
     }
 
-    /**
-     * Closes the bluetooth connection. On error the method either sends a message
-     * to it's owner or creates an exception in the case of no message handler.
+/**
+     * Closes bluetooth connection. On error the method either sends a message
+     * to its owner or creates an exception in case of no message handler.
      */
     public void destroyNXTconnection() throws IOException {
+        IOException pendingException = null;
+        
         try {
+            if (nxtInputStream != null) {
+                try {
+                    nxtInputStream.close();
+                } catch (IOException e) {
+                    pendingException = e;
+                } finally {
+                    nxtInputStream = null;
+                }
+            }
+            
+            if (nxtOutputStream != null) {
+                try {
+                    nxtOutputStream.close();
+                } catch (IOException e) {
+                    if (pendingException != null) {
+                        pendingException.addSuppressed(e);
+                    } else {
+                        pendingException = e;
+                    }
+                } finally {
+                    nxtOutputStream = null;
+                }
+            }
+            
             if (nxtBTsocket != null) {
                 connected = false;
-                nxtBTsocket.close();
-                nxtBTsocket = null;
+                try {
+                    nxtBTsocket.close();
+                } catch (IOException e) {
+                    if (pendingException != null) {
+                        pendingException.addSuppressed(e);
+                    } else {
+                        pendingException = e;
+                    }
+                } finally {
+                    nxtBTsocket = null;
+                }
             }
 
+        } finally {
+            // Ensure streams are always nulled even if close failed
             nxtInputStream = null;
             nxtOutputStream = null;
-
-        } catch (IOException e) {
-            if (uiHandler == null)
-                throw e;
-            else
+        }
+        
+        if (pendingException != null) {
+            if (uiHandler == null) {
+                throw pendingException;
+            } else {
                 sendToast(mResources.getString(R.string.problem_at_closing));
+            }
         }
     }
 

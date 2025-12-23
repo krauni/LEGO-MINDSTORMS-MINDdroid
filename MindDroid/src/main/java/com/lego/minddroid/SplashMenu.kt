@@ -17,7 +17,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import com.lego.minddroid.MINDdroid.Companion.isBtOnByUs
 import com.lego.minddroid.MINDdroid.Companion.setBtOnByUs
-import info.hannes.github.AppUpdateHelper
+// Temporarily removed due to dependency issues
+// import info.hannes.github.AppUpdateHelper
 
 class SplashMenu : AppCompatActivity() {
 
@@ -39,12 +40,13 @@ class SplashMenu : AppCompatActivity() {
         mRobotType = lookupRobotType()
         val splashMenuView: View = SplashMenuView(applicationContext, this)
         setContentView(splashMenuView)
-        AppUpdateHelper.checkForNewVersion(
-            this,
-            BuildConfig.GIT_REPOSITORY,
-            { msg -> Toast.makeText(this, msg, Toast.LENGTH_LONG).show() },
-            force = true
-        )
+        // Temporarily disabled due to dependency issues
+        // AppUpdateHelper.checkForNewVersion(
+        //     this,
+        //     BuildConfig.GIT_REPOSITORY,
+        //     { msg -> Toast.makeText(this, msg, Toast.LENGTH_LONG).show() },
+        //     force = true
+        // )
     }
 
     override fun onPause() {
